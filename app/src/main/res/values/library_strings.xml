@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1. Названия вкладок медиатеки -->
+    <string name="library_favorites_tab">Избранные треки</string>
+    <string name="library_playlists_tab">Плейлисты</string>
+
+    <!-- 2. Кнопка создания плейлиста -->
+    <string name="library_new_playlist">Новый плейлист</string>
+
+    <!-- 3. Сообщения для пустых вкладок -->
+    <string name="library_favorites_empty">Ваша медиатека пуста</string>
+    <string name="library_playlists_empty">Вы не создали\nни одного плейлиста</string>
+</resources>

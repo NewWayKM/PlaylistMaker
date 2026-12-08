@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- 1. Корневой контейнер вкладки «Плейлисты» -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 2. Содержимое вкладки -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <!-- 2.1. Кнопка создания плейлиста -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/newPlaylistButton"
+            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="@font/ys_display_medium"
+            android:gravity="center"
+            android:insetLeft="0dp"
+            android:insetTop="6dp"
+            android:insetRight="0dp"
+            android:insetBottom="6dp"
+            android:letterSpacing="0"
+            android:minWidth="133dp"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="0dp"
+            android:text="@string/library_new_playlist"
+            android:textAllCaps="false"
+            android:textColor="@color/screen_background"
+            android:textSize="14sp"
+            app:backgroundTint="@color/primary_text"
+            app:cornerRadius="54dp" />
+
+        <!-- 2.2. Иллюстрация и сообщение об отсутствии плейлистов -->
+        <include
+            layout="@layout/library_empty_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp" />
+
+    </LinearLayout>
+
+</ScrollView>

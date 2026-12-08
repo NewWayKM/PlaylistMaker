@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 1. Высота шапки и размер заголовка -->
+    <dimen name="library_header_height">@dimen/header_height</dimen>
+    <dimen name="library_header_title_size">@dimen/header_title_size</dimen>
+
+    <!-- 2. Отступ слева и размеры кнопки возврата -->
+    <dimen name="library_header_start">4dp</dimen>
+    <dimen name="library_back_target">48dp</dimen>
+    <dimen name="library_back_padding">12dp</dimen>
+
+    <!-- 3. Расстояние между кнопкой и заголовком -->
+    <dimen name="library_title_gap">12dp</dimen>
+
+</resources>
