@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 1. Размеры вкладок и индикатора -->
+    <dimen name="library_tab_height">48dp</dimen>
+    <dimen name="library_tab_size">14sp</dimen>
+    <dimen name="library_tab_indicator_inset">16dp</dimen>
+    <dimen name="library_tab_indicator_height">2dp</dimen>
+
+    <!-- 2. Оформление названий вкладок -->
+    <style name="LibraryTabText" parent="TextAppearance.MaterialComponents.Button">
+        <item name="fontFamily">@font/ys_display_medium</item>
+        <item name="android:fontFamily">@font/ys_display_medium</item>
+        <item name="android:textSize">@dimen/library_tab_size</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+</resources>

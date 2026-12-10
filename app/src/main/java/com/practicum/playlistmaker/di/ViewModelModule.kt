@@ -2,6 +2,8 @@ package com.practicum.playlistmaker.di
 
 import com.practicum.playlistmaker.domain.models.Track
 import com.practicum.playlistmaker.presentation.viewmodel.AudioPlayerViewModel
+import com.practicum.playlistmaker.presentation.viewmodel.FavoritesViewModel
+import com.practicum.playlistmaker.presentation.viewmodel.PlaylistsViewModel
 import com.practicum.playlistmaker.presentation.viewmodel.SearchViewModel
 import com.practicum.playlistmaker.presentation.viewmodel.SettingsViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
@@ -34,4 +36,10 @@ val viewModelModule = module {
             track
         )
     }
+
+    // 1.4. ViewModel вкладки избранных треков
+    viewModel { FavoritesViewModel() }
+
+    // 1.5. ViewModel вкладки плейлистов
+    viewModel { PlaylistsViewModel() }
 }

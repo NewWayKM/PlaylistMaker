@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- 1. Боковые отступы индикатора внутри выбранной вкладки -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="@dimen/library_tab_indicator_inset"
+    android:insetRight="@dimen/library_tab_indicator_inset">
+
+    <!-- 1.1. Линия под названием вкладки -->
+    <shape android:shape="rectangle">
+        <size android:height="@dimen/library_tab_indicator_height" />
+        <solid android:color="@color/primary_text" />
+    </shape>
+
+</inset>

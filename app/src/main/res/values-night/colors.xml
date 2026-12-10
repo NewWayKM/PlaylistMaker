@@ -7,6 +7,8 @@
     <!-- 2. Общие цвета тёмной темы-->
     <color name="screen_background">@color/yp_black</color>
     <color name="primary_text">@color/yp_white</color>
+    <color name="library_empty_text">@color/yp_white</color>
+
 
     <!-- 3. Главный экран -->
     <color name="main_screen_background">@color/yp_black</color>

@@ -55,4 +55,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.livedata)
     // Внедрение зависимостей для спринта 17
     implementation(libs.koin.android)
+    // Перелистывание вкладок медиатеки для спринта 18
+    implementation(libs.androidx.viewpager2)
 }

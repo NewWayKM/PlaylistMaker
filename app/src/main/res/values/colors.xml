@@ -12,6 +12,7 @@
     <!-- 2. Общие цвета светлой темы -->
     <color name="screen_background">@color/yp_white</color>
     <color name="primary_text">@color/yp_black</color>
+    <color name="library_empty_text">#000000</color>
     <color name="secondary_text">@color/yp_gray</color>
 
     <!-- 3. Главный экран -->
