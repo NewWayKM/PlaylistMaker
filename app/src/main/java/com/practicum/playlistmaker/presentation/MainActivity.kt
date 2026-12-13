@@ -1,70 +1,59 @@
 package com.practicum.playlistmaker.presentation
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.button.MaterialButton
+import androidx.core.view.isVisible
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.practicum.playlistmaker.R
 
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
+        // 1. Общий контейнер экранов и нижняя панель
         val mainRoot = findViewById<View>(R.id.mainRoot)
+        val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
+        val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
+        val navController = navHost.navController
+        bottomNavigation.setupWithNavController(navController)
 
-        ViewCompat.setOnApplyWindowInsetsListener(mainRoot)
-        { view, windowInsets ->
+        // 2. Панель видна на основных экранах, когда закрыта клавиатура
+        var keyboardVisible = false
+        fun updateNavigationVisibility() {
+            val currentId = navController.currentDestination?.id
+            bottomNavigation.isVisible = currentId != null &&
+                    bottomNavigation.menu.findItem(currentId) != null && !keyboardVisible
+        }
 
-            val systemBarsInsets = windowInsets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
+        navController.addOnDestinationChangedListener { _, _, _ ->
+            updateNavigationVisibility()
+        }
+
+        // 3. Системные отступы для всех фрагментов
+        ViewCompat.setOnApplyWindowInsetsListener(mainRoot) { view, insets ->
+            val systemInsets = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-
+            val keyboardInset = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             view.setPadding(
-                view.paddingLeft,
-                systemBarsInsets.top,
-                view.paddingRight,
-                systemBarsInsets.bottom
+                systemInsets.left,
+                systemInsets.top,
+                systemInsets.right,
+                maxOf(systemInsets.bottom, keyboardInset)
             )
-
-            windowInsets
+            updateNavigationVisibility()
+            WindowInsetsCompat.CONSUMED
         }
-
-        val searchButton =
-            findViewById<MaterialButton>(R.id.searchButton)
-
-        val mediaLibraryButton =
-            findViewById<MaterialButton>(R.id.mediaLibraryButton)
-
-        val settingsButton =
-            findViewById<MaterialButton>(R.id.settingsButton)
-
-        searchButton.setOnClickListener {
-            val intent = Intent(
-                this,
-                SearchActivity::class.java
-            )
-            startActivity(intent)
-        }
-
-        mediaLibraryButton.setOnClickListener {
-            val intent = Intent(
-                this,
-                MediaLibraryActivity::class.java
-            )
-            startActivity(intent)
-        }
-
-        settingsButton.setOnClickListener {
-            val intent = Intent(
-                this,
-                SettingsActivity::class.java
-            )
-            startActivity(intent)
-        }
+        ViewCompat.requestApplyInsets(mainRoot)
     }
 }

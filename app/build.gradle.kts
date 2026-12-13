@@ -57,4 +57,7 @@ dependencies {
     implementation(libs.koin.android)
     // Перелистывание вкладок медиатеки для спринта 18
     implementation(libs.androidx.viewpager2)
+    // Навигация между экранами для спринта 19
+    implementation(libs.androidx.navigation.fragment)
+    implementation(libs.androidx.navigation.ui)
 }

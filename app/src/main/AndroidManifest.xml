@@ -17,31 +17,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PlaylistMaker">
 
-        <!-- 3. Экраны приложения -->
-        <!-- 3.1. Экран настроек -->
-        <activity
-            android:name=".presentation.SettingsActivity"
-            android:exported="false" />
-
-        <!-- 3.2. Экран медиатеки -->
-        <activity
-            android:name=".presentation.MediaLibraryActivity"
-            android:exported="false" />
-
-        <!-- 3.3. Экран поиска -->
-        <activity
-            android:name=".presentation.SearchActivity"
-            android:exported="false" />
-
-        <!-- 3.4. Экран аудиоплеера -->
-        <activity
-            android:name=".presentation.AudioPlayerActivity"
-            android:exported="false" />
-
-        <!-- 3.5. Главный экран (точка входа) -->
+        <!-- 3. Главный экран и контейнер фрагментов -->
         <activity
             android:name=".presentation.MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

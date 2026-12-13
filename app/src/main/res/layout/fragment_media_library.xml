@@ -9,32 +9,20 @@
     android:background="@color/screen_background"
     android:orientation="vertical">
 
-    <!-- 2. Верхняя панель: кнопка возврата и заголовок -->
+    <!-- 2. Верхняя панель с заголовком -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/library_header_height"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/library_header_start"
+        android:paddingStart="@dimen/screen_horizontal_margin"
         android:paddingEnd="@dimen/screen_horizontal_margin">
 
-        <!-- 2.1. Кнопка возврата на предыдущий экран -->
-        <androidx.appcompat.widget.AppCompatImageButton
-            android:id="@+id/mediaLibraryBack"
-            android:layout_width="@dimen/library_back_target"
-            android:layout_height="@dimen/library_back_target"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/back_button_description"
-            android:padding="@dimen/library_back_padding"
-            app:srcCompat="@drawable/ic_arrow_back"
-            app:tint="@color/primary_text" />
-
-        <!-- 2.2. Заголовок экрана «Медиатека» -->
+        <!-- 2.1. Заголовок экрана «Медиатека» -->
         <TextView
             android:id="@+id/mediaLibraryTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/library_title_gap"
             android:fontFamily="@font/ys_display_medium"
             android:gravity="center_vertical"
             android:text="@string/media_library"

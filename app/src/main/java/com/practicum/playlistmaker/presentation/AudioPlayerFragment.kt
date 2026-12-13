@@ -1,17 +1,14 @@
 package com.practicum.playlistmaker.presentation
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.BundleCompat
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.constraintlayout.widget.Group
-import androidx.core.content.IntentCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.domain.models.PlayerState
@@ -25,102 +22,64 @@ import com.practicum.playlistmaker.presentation.viewmodel.AudioPlayerViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 
-class AudioPlayerActivity : AppCompatActivity() {
+class AudioPlayerFragment : Fragment(R.layout.fragment_audio_player) {
 
     // 1. Данные выбранного трека
-    private var currentTrack: Track? = null
+    private val currentTrack: Track? by lazy {
+        arguments?.let { args ->
+            BundleCompat.getParcelable(args, EXTRA_TRACK, TrackParcel::class.java)?.toDomain()
+        }
+    }
 
     // 1.1. Управление плеером через ViewModel
     private val viewModel: AudioPlayerViewModel by viewModel {
         parametersOf(requireNotNull(currentTrack))
     }
-    private lateinit var playButton: ImageButton
-
-    // 1.2. Отображение текущего времени воспроизведения
-    private lateinit var progressTime: TextView
-
     // 2. Создание экрана
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        // 2.1. Получение выбранного трека
-        currentTrack = getTrackFromIntent()
-
+        // 2.1. Проверка аргумента перед созданием ViewModel
         if (currentTrack == null) {
-            finish()
+            findNavController().popBackStack()
             return
         }
 
-        // 2.2. Подключение интерфейса
-        setContentView(R.layout.activity_audio_player)
-
-        // 2.2.1. (---)
-        // 2.3. Настройка экрана
-        setupSystemBars()
-        setupBackButton()
+        // 2.2. Настройка экрана
+        setupBackButton(view)
 
         // 2.4. Отображение данных трека
-        showTrackCover()
-        showTrackInfo()
-        showTrackDuration()
-        showTrackAlbum()
-        showTrackReleaseYear()
-        showTrackGenre()
-        showTrackCountry()
-        setupProgressTime()
-        setupPlayButton()
+        showTrackCover(view)
+        showTrackInfo(view)
+        showTrackDuration(view)
+        showTrackAlbum(view)
+        showTrackReleaseYear(view)
+        showTrackGenre(view)
+        showTrackCountry(view)
+        val progressTime = setupProgressTime(view)
+        val playButton = setupPlayButton(view)
 
         // 2.5. Подписка на состояние плеера
-        viewModel.state.observe(this) { state ->
-            render(state)
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            render(state, playButton, progressTime)
         }
     }
 
-    // 3. Получение данных выбранного трека
-    private fun getTrackFromIntent(): Track? {
-        return IntentCompat.getParcelableExtra(
-            intent,
-            EXTRA_TRACK,
-            TrackParcel::class.java
-        )?.toDomain()
-    }
-
-    // 4. Настройка интерфейса
-    // 4.1. Учёт системных панелей Android
-    private fun setupSystemBars() {
-        val audioPlayerRoot = findViewById<View>(R.id.audioPlayerRoot)
-
-        ViewCompat.setOnApplyWindowInsetsListener(audioPlayerRoot) { view, windowInsets ->
-            val systemBarsInsets = windowInsets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
-            )
-
-            view.setPadding(
-                view.paddingLeft,
-                systemBarsInsets.top,
-                view.paddingRight,
-                systemBarsInsets.bottom
-            )
-
-            windowInsets
-        }
-    }
-
-    // 4.2. Обработка кнопки «Назад»
-    private fun setupBackButton() {
-        val backButton = findViewById<View>(R.id.backButton)
+    // 4. Обработка кнопки «Назад»
+    private fun setupBackButton(view: View) {
+        val backButton = view.findViewById<View>(R.id.backButton)
 
         backButton.setOnClickListener {
-            finish()
+            findNavController().popBackStack()
         }
     }
 
     // 5. Отображение данных трека
     // 5.1. Загрузка обложки
-    private fun showTrackCover() {
-        val playerCover = findViewById<ImageView>(R.id.playerCover)
+    private fun showTrackCover(view: View) {
+        val playerCover = view.findViewById<ImageView>(R.id.playerCover)
 
-        Glide.with(this)
+        Glide.with(playerCover)
             .load(TrackCoverFormatter.format(currentTrack?.artworkUrl100))
             .placeholder(R.drawable.ic_track_placeholder)
             .error(R.drawable.ic_track_placeholder)
@@ -130,9 +89,9 @@ class AudioPlayerActivity : AppCompatActivity() {
     }
 
     // 5.2. Название трека и исполнитель
-    private fun showTrackInfo() {
-        val playerTrackName = findViewById<TextView>(R.id.playerTrackName)
-        val playerArtistName = findViewById<TextView>(R.id.playerArtistName)
+    private fun showTrackInfo(view: View) {
+        val playerTrackName = view.findViewById<TextView>(R.id.playerTrackName)
+        val playerArtistName = view.findViewById<TextView>(R.id.playerArtistName)
 
         playerTrackName.text = currentTrack?.trackName
             ?.takeIf { it.isNotBlank() }
@@ -144,17 +103,17 @@ class AudioPlayerActivity : AppCompatActivity() {
     }
 
     // 5.3. Продолжительность трека
-    private fun showTrackDuration() {
-        val playerDurationValue = findViewById<TextView>(R.id.playerDurationValue)
+    private fun showTrackDuration(view: View) {
+        val playerDurationValue = view.findViewById<TextView>(R.id.playerDurationValue)
 
         playerDurationValue.text =
             TrackDurationFormatter.format(currentTrack?.trackTimeMillis)
     }
 
     // 5.4. Альбом
-    private fun showTrackAlbum() {
-        val playerAlbumValue = findViewById<TextView>(R.id.playerAlbumValue)
-        val playerAlbumGroup = findViewById<Group>(R.id.playerAlbumGroup)
+    private fun showTrackAlbum(view: View) {
+        val playerAlbumValue = view.findViewById<TextView>(R.id.playerAlbumValue)
+        val playerAlbumGroup = view.findViewById<Group>(R.id.playerAlbumGroup)
 
         val albumName = currentTrack?.collectionName
             ?.takeIf { it.isNotBlank() }
@@ -168,9 +127,9 @@ class AudioPlayerActivity : AppCompatActivity() {
     }
 
     // 5.5. Год релиза
-    private fun showTrackReleaseYear() {
-        val playerYearValue = findViewById<TextView>(R.id.playerYearValue)
-        val playerYearGroup = findViewById<Group>(R.id.playerYearGroup)
+    private fun showTrackReleaseYear(view: View) {
+        val playerYearValue = view.findViewById<TextView>(R.id.playerYearValue)
+        val playerYearGroup = view.findViewById<Group>(R.id.playerYearGroup)
 
         val releaseYear = TrackReleaseYearFormatter.format(
             currentTrack?.releaseDate
@@ -185,8 +144,8 @@ class AudioPlayerActivity : AppCompatActivity() {
     }
 
     // 5.6. Жанр
-    private fun showTrackGenre() {
-        val playerGenreValue = findViewById<TextView>(R.id.playerGenreValue)
+    private fun showTrackGenre(view: View) {
+        val playerGenreValue = view.findViewById<TextView>(R.id.playerGenreValue)
 
         playerGenreValue.text = currentTrack?.primaryGenreName
             ?.takeIf { it.isNotBlank() }
@@ -194,8 +153,8 @@ class AudioPlayerActivity : AppCompatActivity() {
     }
 
     // 5.7. Страна
-    private fun showTrackCountry() {
-        val playerCountryValue = findViewById<TextView>(R.id.playerCountryValue)
+    private fun showTrackCountry(view: View) {
+        val playerCountryValue = view.findViewById<TextView>(R.id.playerCountryValue)
 
         playerCountryValue.text = currentTrack?.country
             ?.takeIf { it.isNotBlank() }
@@ -204,7 +163,7 @@ class AudioPlayerActivity : AppCompatActivity() {
 
 
     // 5.8. Отображение состояния аудиоплеера из LiveData
-    private fun render(state: PlayerScreenState) {
+    private fun render(state: PlayerScreenState, playButton: ImageButton, progressTime: TextView) {
 
         val playback = state.playback
 
@@ -222,7 +181,7 @@ class AudioPlayerActivity : AppCompatActivity() {
         }
 
         // 5.8.3. Обновление изображения Play/Pause
-        updatePlayButton(playerState == PlayerState.PLAYING)
+        updatePlayButton(playButton, playerState == PlayerState.PLAYING)
 
         // 5.8.4. Обновление времени воспроизведения
         progressTime.text = TrackDurationFormatter.format(
@@ -238,20 +197,20 @@ class AudioPlayerActivity : AppCompatActivity() {
     }
 
     // 5.9. Настройка кнопки воспроизведения
-    private fun setupPlayButton() {
-        playButton = findViewById(R.id.playerPlayButton)
+    private fun setupPlayButton(view: View): ImageButton {
+        val playButton = view.findViewById<ImageButton>(R.id.playerPlayButton)
         playButton.isEnabled = false
 
         playButton.setOnClickListener {
             viewModel.onPlaybackClicked()
         }
 
-        updatePlayButton(false)
+        updatePlayButton(playButton, false)
+        return playButton
     }
 
-    // 5.10. (---)
     // 5.11. Обновление изображения кнопки
-    private fun updatePlayButton(isPlaying: Boolean) {
+    private fun updatePlayButton(playButton: ImageButton, isPlaying: Boolean) {
 
         playButton.setImageResource(
             if (isPlaying) {
@@ -271,14 +230,12 @@ class AudioPlayerActivity : AppCompatActivity() {
     }
 
     // 5.12. Настройка отображения прогресса
-    private fun setupProgressTime() {
-        progressTime = findViewById(R.id.playerProgressTime)
+    private fun setupProgressTime(view: View): TextView {
+        val progressTime = view.findViewById<TextView>(R.id.playerProgressTime)
         progressTime.text = TrackDurationFormatter.format(0L)
+        return progressTime
     }
 
-    // 5.13. (---)
-    // 5.14. (---)
-    // 5.15. (---)
     // 5.16. Приостановка при уходе приложения в фон
     override fun onPause() {
         if (currentTrack != null) {
@@ -294,16 +251,13 @@ class AudioPlayerActivity : AppCompatActivity() {
             viewModel.onScreenResumed()
         }
     }
-// Освобождение ресурсов выполняется в AudioPlayerViewModel.onCleared()
-
-    // 6. Создание Intent для открытия аудиоплеера
+    // 6. Передача выбранного трека в аргументах фрагмента
     companion object {
-
         private const val EXTRA_TRACK = "extra_track"
 
-        fun createIntent(context: Context, track: Track): Intent {
-            return Intent(context, AudioPlayerActivity::class.java).apply {
-                putExtra(EXTRA_TRACK, TrackParcel.Companion.fromDomain(track))
+        fun createArgs(track: Track): Bundle {
+            return Bundle().apply {
+                putParcelable(EXTRA_TRACK, TrackParcel.fromDomain(track))
             }
         }
     }
