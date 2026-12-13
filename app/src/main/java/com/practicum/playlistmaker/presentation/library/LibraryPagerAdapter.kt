@@ -2,14 +2,13 @@ package com.practicum.playlistmaker.presentation.library
 
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.practicum.playlistmaker.R
 
-class LibraryPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
+class LibraryPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
 
     // 1. Порядок вкладок и их заголовки
-    private enum class Page(@StringRes val title: Int) {
+    private enum class Page(@param:StringRes val title: Int) {
         FAVORITES(R.string.library_favorites_tab),
         PLAYLISTS(R.string.library_playlists_tab)
     }

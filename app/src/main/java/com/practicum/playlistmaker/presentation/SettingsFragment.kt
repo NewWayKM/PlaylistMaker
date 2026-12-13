@@ -5,13 +5,10 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.net.toUri
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.presentation.state.SettingsAction
@@ -19,97 +16,66 @@ import com.practicum.playlistmaker.presentation.state.SettingsScreenState
 import com.practicum.playlistmaker.presentation.viewmodel.SettingsViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class SettingsActivity : AppCompatActivity() {
+class SettingsFragment : Fragment(R.layout.fragment_settings) {
     // 1. ViewModel экрана настроек
     private val viewModel: SettingsViewModel by viewModel()
 
-    // 1.1. Переключатель темы и защита от повторной обработки
-    private lateinit var darkThemeSwitch: SwitchMaterial
+    // 1.1. Защита от повторной обработки
     private var isRenderingTheme = false
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_settings)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        // 2. (---)
+        // 2. Получение переключателя темы
+        val darkThemeSwitch = view.findViewById<SwitchMaterial>(R.id.darkThemeSwitch)
 
-        val settingsRoot = findViewById<View>(R.id.settingsRoot)
-
-        ViewCompat.setOnApplyWindowInsetsListener(settingsRoot)
-        { view, windowInsets ->
-
-            val systemBarsInsets = windowInsets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
-            )
-
-            view.setPadding(
-                view.paddingLeft,
-                systemBarsInsets.top,
-                view.paddingRight,
-                systemBarsInsets.bottom
-            )
-
-            windowInsets
-        }
-
-        val backButton =
-            findViewById<ImageView>(R.id.backButton)
-
-        backButton.setOnClickListener {
-            finish()
-        }
-
-        // 3. Получение переключателя темы
-        darkThemeSwitch =
-            findViewById<SwitchMaterial>(R.id.darkThemeSwitch)
-
-        // 3.1. Отключение автоматического восстановления состояния View
+        // 2.1. Отключение автоматического восстановления состояния View
         darkThemeSwitch.isSaveEnabled = false
 
-        // 3.2. Передача выбора пользователя во ViewModel
+        // 2.2. Передача выбора пользователя во ViewModel
         darkThemeSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (!isRenderingTheme) {
                 viewModel.onThemeChanged(isChecked)
             }
         }
 
-        val shareAppRow = findViewById<View>(R.id.shareAppRow)
+        val shareAppRow = view.findViewById<View>(R.id.shareAppRow)
 
         shareAppRow.setOnClickListener {
             viewModel.onShareClicked()
         }
 
-        val supportRow = findViewById<View>(R.id.supportRow)
+        val supportRow = view.findViewById<View>(R.id.supportRow)
 
         supportRow.setOnClickListener {
             viewModel.onSupportClicked()
         }
 
-        val userAgreementRow = findViewById<View>(R.id.userAgreementRow)
+        val userAgreementRow = view.findViewById<View>(R.id.userAgreementRow)
 
         userAgreementRow.setOnClickListener {
             viewModel.onAgreementClicked()
         }
 
-        // 3.3. Подписка на состояние экрана настроек
-        viewModel.state.observe(this) { state ->
-            render(state)
+        // 2.3. Подписка на состояние экрана настроек
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            render(state, darkThemeSwitch)
         }
     }
 
-    // 3.4. Отображение состояния, полученного из ViewModel
-    private fun render(state: SettingsScreenState) {
+    // 2.4. Отображение состояния, полученного из ViewModel
+    private fun render(state: SettingsScreenState, darkThemeSwitch: SwitchMaterial) {
 
-        // 3.4.1. Определение системной темы
+        // 2.4.1. Определение системной темы
         val systemDark = resources.configuration.uiMode and
                 Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
-        // 3.4.2. Обновление переключателя без повторного сохранения
+        // 2.4.2. Обновление переключателя без повторного сохранения
         isRenderingTheme = true
         darkThemeSwitch.isChecked = state.darkTheme ?: systemDark
         isRenderingTheme = false
 
-        // 3.4.3. Применение выбранной темы
+        // 2.4.3. Применение выбранной темы
         val mode = when (state.darkTheme) {
             true -> AppCompatDelegate.MODE_NIGHT_YES
             false -> AppCompatDelegate.MODE_NIGHT_NO
@@ -120,19 +86,19 @@ class SettingsActivity : AppCompatActivity() {
             AppCompatDelegate.setDefaultNightMode(mode)
         }
 
-        // 3.4.4. Выполнение внешнего действия
+        // 2.4.4. Выполнение внешнего действия
         state.pendingAction?.let { action ->
             viewModel.onExternalActionHandled()
             openExternalAction(action)
         }
     }
 
-    // 3.5. Открытие внешних приложений
+    // 2.5. Открытие внешних приложений
     private fun openExternalAction(action: SettingsAction) {
 
         when (action) {
 
-            // 3.5.1. Поделиться приложением
+            // 2.5.1. Поделиться приложением
             is SettingsAction.Share -> {
                 val shareIntent = Intent(Intent.ACTION_SEND)
 
@@ -145,7 +111,7 @@ class SettingsActivity : AppCompatActivity() {
                 startExternalActivity(Intent.createChooser(shareIntent, null))
             }
 
-            // 3.5.2. Написать в поддержку
+            // 2.5.2. Написать в поддержку
             is SettingsAction.Support -> {
                 val sharingData = action.data
 
@@ -169,7 +135,7 @@ class SettingsActivity : AppCompatActivity() {
                 startExternalActivity(supportIntent)
             }
 
-            // 3.5.3. Пользовательское соглашение
+            // 2.5.3. Пользовательское соглашение
             is SettingsAction.Agreement -> {
                 val agreementIntent = Intent(
                     Intent.ACTION_VIEW,
@@ -181,13 +147,13 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    // 4. Безопасное открытие внешнего приложения
+    // 3. Безопасное открытие внешнего приложения
     private fun startExternalActivity(intent: Intent) {
         try {
             startActivity(intent)
         } catch (error: ActivityNotFoundException) {
             Toast.makeText(
-                this,
+                requireContext(),
                 R.string.external_app_not_found,
                 Toast.LENGTH_SHORT
             ).show()
